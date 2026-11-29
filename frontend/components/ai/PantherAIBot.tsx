@@ -475,11 +475,6 @@ export function PantherAIBot({ className = '' }: Props) {
             }}
             className="w-11 h-2 -mt-1 mx-auto bg-black/35 rounded-full blur-[2px]"
           />
-
-          {/* AI Sparkle Badge */}
-          <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500 text-white shadow-md shadow-emerald-500/50">
-            <Sparkles className="h-3 w-3 fill-current" />
-          </span>
         </button>
       </div>
 
