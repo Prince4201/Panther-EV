@@ -6,7 +6,7 @@ import type { HeroData } from '@/types/hero';
 const base = { fit: 'contain', textColor: 'light', textAlign: 'left', overlay: 0, bgColor: '#14151A', active: true, duration: null, description: '', button1Text: 'Explore Vehicle', button2Text: '', button2Url: '' } as const;
 
 export const heroFallback: HeroData = {
-  settings: { autoplay: true, duration: 3000, pauseOnHover: false, showIndicators: true, showArrows: false, transition: 'slide' },
+  settings: { autoplay: true, duration: 7000, pauseOnHover: false, showIndicators: true, showArrows: false, transition: 'slide' },
   slides: [
     { ...base, _id: 'v1', order: 1, title: 'Panther XL Plus', subtitle: 'Built for every journey.', image: '/hero/panther-xl-plus.png', imageAlt: 'Blue Panther XL Plus electric rickshaw', button1Url: '/vehicles/panther-xl-plus' },
     { ...base, _id: 'v2', order: 2, title: 'Panther XL', subtitle: 'Power. Comfort. Reliability.', image: '/hero/panther-xl.png', imageAlt: 'Red Panther XL electric rickshaw with roof carrier', button1Url: '/vehicles/panther-xl' },

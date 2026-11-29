@@ -39,7 +39,7 @@ export function HeroSlider({ slides, settings }: { slides: HeroSlideData[]; sett
   const autoplay = settings?.autoplay !== false && total > 1;
   const running = autoplay && !userPaused && !tabHidden && !(settings?.pauseOnHover && dockHovered);
   const slide = slides[Math.min(index, total - 1)];
-  const slideMs = slide?.duration || settings?.duration || 4000;
+  const slideMs = slide?.duration || settings?.duration || 7000;
   const variants = settings?.transition === 'fade' ? vehicleFadeVariants : vehicleVariants;
 
   const go = useCallback((n: number, d?: number) => {
