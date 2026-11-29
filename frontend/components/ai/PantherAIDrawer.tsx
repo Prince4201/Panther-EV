@@ -1,7 +1,7 @@
 'use client';
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Send, Sparkles, Bot, Zap, BatteryCharging, MapPin, Calculator, PhoneCall, RefreshCw } from 'lucide-react';
+import { X, Send, Sparkles, Zap, BatteryCharging, MapPin, Calculator, ArrowLeft } from 'lucide-react';
 import Image from 'next/image';
 import { useQuickEnquiry } from '@/components/enquiry/QuickEnquiryProvider';
 
@@ -25,7 +25,7 @@ const PRESET_QUESTIONS = [
 ];
 
 const BOT_KNOWLEDGE: Record<string, string> = {
-  default: "Thank you for asking! Panther EV is India's premier electric mobility manufacturer, featuring our flagship Panther XL Plus with 140+ KM range, high-grade steel chassis, fast-charging lithium batteries, and 3-year comprehensive warranty. How else can I help your journey?",
+  default: "Thank you for asking! Panther EV is India's premier electric mobility manufacturer, featuring our flagship Panther XL Plus with 140+ KM range, high-grade steel chassis, fast-charging lithium batteries, and 3-year comprehensive warranty. How else can I assist your journey?",
   specs: "⚡ **Panther XL Plus Highlights:**\n• **Range:** 140+ KM on a single charge\n• **Motor:** High-torque 1200W BLDC motor\n• **Capacity:** Driver + 4 Passengers + Luggage\n• **Chassis:** Robotic-welded heavy-gauge steel\n• **Brakes:** Front disc with regenerative braking\n• **Warranty:** 3 Years standard coverage",
   battery: "🔋 **Battery & Charging:**\n• Advanced Lithium-ion (LFP) chemistry for Indian road temperatures\n• **Fast Charging:** 0 to 80% in just 2.5 - 3 hours\n• **Normal Charging:** Full overnight top-up in 4.5 hours on standard 16A wall socket\n• Ultra-durable 2000+ lifecycle rating with smart BMS protection.",
   subsidies: "💰 **Financing & Incentives:**\n• Up to ₹25,000 state EV subsidy available across eligible states\n• Low down-payment schemes starting from 10%\n• Partnered with major NBFCs & national banks with flexible daily/monthly EMI options\n• Zero road tax in major EV-supportive states.",
@@ -44,24 +44,37 @@ export function PantherAIDrawer({ isOpen, onClose }: Props) {
   ]);
   const [input, setInput] = useState('');
   const [isTyping, setIsTyping] = useState(false);
-  const messagesEndRef = useRef<HTMLDivElement>(null);
+  const messagesBoxRef = useRef<HTMLDivElement>(null);
 
+  // Close on Escape key press
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose]);
+
+  // Lock page scrolling while drawer is active
   useEffect(() => {
     if (isOpen) {
+      const prev = document.body.style.overflow;
       document.body.style.overflow = 'hidden';
-    } else {
-      document.body.style.overflow = '';
+      return () => {
+        document.body.style.overflow = prev;
+      };
     }
-    return () => {
-      document.body.style.overflow = '';
-    };
   }, [isOpen]);
 
+  // Scroll ONLY the internal chat container (never the browser window)
   useEffect(() => {
-    messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    if (messagesBoxRef.current) {
+      messagesBoxRef.current.scrollTop = messagesBoxRef.current.scrollHeight;
+    }
   }, [messages, isTyping]);
 
-  const handleSend = (textToSend?: string) => {
+  const handleSend = useCallback((textToSend?: string) => {
     const q = (textToSend || input).trim();
     if (!q) return;
 
@@ -99,38 +112,54 @@ export function PantherAIDrawer({ isOpen, onClose }: Props) {
         },
       ]);
       setIsTyping(false);
-    }, 700);
-  };
+    }, 600);
+  }, [input]);
 
   return (
     <AnimatePresence>
       {isOpen && (
-        <>
-          {/* Backdrop */}
+        <div className="fixed inset-0 z-[80] overflow-hidden">
+          {/* Backdrop with click-to-close */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             onClick={onClose}
-            className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm transition-opacity"
+            aria-hidden="true"
+            className="absolute inset-0 bg-black/60 backdrop-blur-sm cursor-pointer"
           />
 
-          {/* Slide-over Drawer */}
-          <motion.div
+          {/* Floating Back Button on Backdrop (Desktop) */}
+          <motion.button
+            initial={{ opacity: 0, x: -10 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: -10 }}
+            onClick={onClose}
+            className="absolute top-5 left-5 z-[85] hidden md:flex items-center gap-2 rounded-full bg-black/75 hover:bg-black/90 text-white px-4 py-2 text-xs font-bold tracking-wide shadow-xl border border-white/20 transition-all active:scale-95"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            <span>Back to website</span>
+          </motion.button>
+
+          {/* Slide-over Drawer Panel */}
+          <motion.aside
             initial={{ x: '100%' }}
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
-            transition={{ type: 'spring', damping: 28, stiffness: 260 }}
-            className="fixed inset-y-0 right-0 z-50 flex w-full max-w-md flex-col bg-white shadow-2xl"
+            transition={{ type: 'spring', damping: 30, stiffness: 280 }}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Panther AI Assistant"
+            className="absolute inset-y-0 right-0 z-[82] flex w-full max-w-md flex-col bg-white shadow-2xl h-full max-h-[100dvh]"
           >
-            {/* Header */}
-            <div className="relative flex items-center justify-between border-b border-line bg-gradient-to-r from-emerald-600 to-emerald-700 px-5 py-4 text-white">
+            {/* Sticky Permanent Header - NEVER scrolls out of view */}
+            <div className="sticky top-0 z-30 flex items-center justify-between border-b border-line bg-gradient-to-r from-emerald-600 to-emerald-700 px-5 py-3.5 text-white shadow-md shrink-0">
               <div className="flex items-center gap-3">
-                <div className="relative flex h-10 w-10 items-center justify-center rounded-2xl bg-white/15 backdrop-blur-md shadow-inner">
+                <div className="relative flex h-10 w-10 items-center justify-center rounded-2xl bg-white/20 backdrop-blur-md shadow-inner">
                   <div className="relative w-8 h-8">
                     <Image
                       src="/ai/panther-bot.png"
-                      alt="Panther AI Assistant"
+                      alt="Panther AI"
                       fill
                       className="object-contain"
                     />
@@ -149,34 +178,39 @@ export function PantherAIDrawer({ isOpen, onClose }: Props) {
                 </div>
               </div>
 
+              {/* Prominent High-Contrast Close Button */}
               <button
                 type="button"
                 onClick={onClose}
                 aria-label="Close assistant"
-                className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-white/90 hover:bg-white/20 transition-all active:scale-95"
+                className="flex items-center gap-1.5 rounded-full bg-white/20 hover:bg-white/30 text-white px-3 py-1.5 text-xs font-bold shadow transition-all active:scale-95"
               >
-                <X className="h-4 w-4" />
+                <X className="h-4 w-4 stroke-[2.5]" />
+                <span>Close</span>
               </button>
             </div>
 
-            {/* Conversation Messages */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-slate-50">
+            {/* Conversation Messages Box */}
+            <div
+              ref={messagesBoxRef}
+              className="flex-1 overflow-y-auto p-4 space-y-4 bg-slate-50 overscroll-contain"
+            >
               {messages.map((m) => (
                 <div
                   key={m.id}
                   className={`flex items-start gap-2.5 ${m.sender === 'user' ? 'flex-row-reverse' : ''}`}
                 >
                   {m.sender === 'bot' && (
-                    <div className="relative flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-700 overflow-hidden mt-0.5">
+                    <div className="relative flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-700 overflow-hidden mt-0.5 shadow-xs">
                       <Image src="/ai/panther-bot.png" alt="Bot" fill className="object-contain p-0.5" />
                     </div>
                   )}
 
                   <div
-                    className={`max-w-[82%] rounded-2xl px-4 py-3 text-xs leading-relaxed shadow-sm ${
+                    className={`max-w-[82%] rounded-2xl px-4 py-3 text-xs leading-relaxed shadow-xs ${
                       m.sender === 'user'
                         ? 'bg-emerald-600 text-white rounded-br-xs font-medium'
-                        : 'bg-white text-ink rounded-tl-xs border border-slate-200/70 whitespace-pre-line'
+                        : 'bg-white text-ink rounded-tl-xs border border-slate-200/80 whitespace-pre-line'
                     }`}
                   >
                     {m.text}
@@ -201,12 +235,10 @@ export function PantherAIDrawer({ isOpen, onClose }: Props) {
                   <span className="text-[10px]">Panther AI is typing...</span>
                 </div>
               )}
-
-              <div ref={messagesEndRef} />
             </div>
 
-            {/* Quick Prompt Suggestions */}
-            <div className="border-t border-slate-200 bg-white p-3">
+            {/* Suggested Prompt Chips */}
+            <div className="border-t border-slate-200 bg-white p-3 shrink-0">
               <p className="text-[10px] font-semibold text-muted uppercase tracking-wider mb-2">Frequently Asked:</p>
               <div className="flex flex-wrap gap-1.5">
                 {PRESET_QUESTIONS.map((q, i) => {
@@ -226,8 +258,8 @@ export function PantherAIDrawer({ isOpen, onClose }: Props) {
               </div>
             </div>
 
-            {/* Input Bar */}
-            <div className="border-t border-line bg-white p-3">
+            {/* Input Bar & Bottom Navigation */}
+            <div className="border-t border-line bg-white p-3 shrink-0">
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
@@ -252,9 +284,16 @@ export function PantherAIDrawer({ isOpen, onClose }: Props) {
                 </button>
               </form>
 
-              {/* Direct human enquiry fallback */}
+              {/* Bottom return & direct enquiry controls */}
               <div className="mt-2.5 flex items-center justify-between text-[11px] text-muted pt-2 border-t border-slate-100">
-                <span>Need direct sales quotes?</span>
+                <button
+                  type="button"
+                  onClick={onClose}
+                  className="flex items-center gap-1 font-semibold text-slate-500 hover:text-ink transition-colors"
+                >
+                  <ArrowLeft className="h-3.5 w-3.5" />
+                  <span>Back to website</span>
+                </button>
                 <button
                   type="button"
                   onClick={() => {
@@ -263,12 +302,12 @@ export function PantherAIDrawer({ isOpen, onClose }: Props) {
                   }}
                   className="font-semibold text-emerald-700 hover:underline"
                 >
-                  Open Quick Enquiry →
+                  Quick Enquiry Form →
                 </button>
               </div>
             </div>
-          </motion.div>
-        </>
+          </motion.aside>
+        </div>
       )}
     </AnimatePresence>
   );

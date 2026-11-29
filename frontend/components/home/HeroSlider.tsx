@@ -124,9 +124,9 @@ export function HeroSlider({ slides, settings }: { slides: HeroSlideData[]; sett
           </div>
         </div>
 
-        {/* Carousel dock */}
-        {total > 1 && (settings.showIndicators || settings.showArrows) && (
-          <div className="absolute inset-x-0 bottom-[54px] z-20 flex items-center px-5 sm:px-8 lg:bottom-7 lg:pl-[5vw]">
+        {/* Carousel dock & State indicator */}
+        <div className="absolute inset-x-0 bottom-[54px] z-20 flex flex-wrap items-center gap-3 px-5 sm:px-8 lg:bottom-7 lg:pl-[5vw]">
+          {total > 1 && (settings.showIndicators || settings.showArrows) && (
             <div
               onMouseEnter={() => setDockHovered(true)}
               onMouseLeave={() => setDockHovered(false)}
@@ -156,18 +156,18 @@ export function HeroSlider({ slides, settings }: { slides: HeroSlideData[]; sett
                 </div>
               )}
             </div>
+          )}
 
-            {/* Personalized state badge — shown when user is logged in with a matched state */}
-            {isPersonalized && (
-              <div className="ml-auto hidden items-center gap-2 rounded-full bg-black/50 backdrop-blur-xl border border-white/15 px-4 py-2 shadow-lg lg:inline-flex">
-                <span className="text-base">{stateTheme.icon}</span>
-                <span className="text-xs font-semibold text-white/90 tracking-wide">{stateTheme.name}</span>
-                <span className="text-[10px] text-white/50 font-medium">•</span>
-                <span className="text-[10px] text-white/60 font-medium italic">{stateTheme.tagline}</span>
-              </div>
-            )}
-          </div>
-        )}
+          {/* Personalized state badge — positioned on the left next to carousel controls, never overlapping with bottom-right Quick Enquiry */}
+          {isPersonalized && (
+            <div className="hidden items-center gap-2 rounded-full bg-black/60 backdrop-blur-xl border border-white/20 px-4 py-2 shadow-[0_10px_32px_rgba(0,0,0,0.55)] lg:inline-flex">
+              <span className="text-base">{stateTheme.icon}</span>
+              <span className="text-xs font-semibold text-white/90 tracking-wide">{stateTheme.name}</span>
+              <span className="text-[10px] text-white/50 font-medium">•</span>
+              <span className="text-[10px] text-white/60 font-medium italic">{stateTheme.tagline}</span>
+            </div>
+          )}
+        </div>
       </div>
     </motion.section>
   );
