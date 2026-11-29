@@ -433,7 +433,7 @@ export function PantherAIDrawer({ isOpen, onClose }: Props) {
           />
 
           {/* Desktop Floating Back to Website Button on Backdrop */}
-          <motion.button
+          {/* <motion.button
             initial={{ opacity: 0, x: -10 }}
             animate={{ opacity: 1, x: 0 }}
             exit={{ opacity: 0, x: -10 }}
@@ -443,7 +443,7 @@ export function PantherAIDrawer({ isOpen, onClose }: Props) {
           >
             <ArrowLeft className="h-4 w-4" />
             <span>Back to website</span>
-          </motion.button>
+          </motion.button> */}
 
           {/* Slide-over Drawer Panel */}
           <motion.aside
@@ -521,17 +521,15 @@ export function PantherAIDrawer({ isOpen, onClose }: Props) {
                     )}
 
                     <div
-                      className={`max-w-[85%] rounded-2xl px-4 py-3 text-xs leading-relaxed shadow-xs ${
-                        m.sender === 'user'
-                          ? 'bg-emerald-600 text-white rounded-br-xs font-medium'
-                          : 'bg-white text-ink rounded-tl-xs border border-slate-200/90 whitespace-pre-line'
-                      }`}
+                      className={`max-w-[85%] rounded-2xl px-4 py-3 text-xs leading-relaxed shadow-xs ${m.sender === 'user'
+                        ? 'bg-emerald-600 text-white rounded-br-xs font-medium'
+                        : 'bg-white text-ink rounded-tl-xs border border-slate-200/90 whitespace-pre-line'
+                        }`}
                     >
                       {m.text}
                       <div
-                        className={`mt-1.5 text-[9px] text-right ${
-                          m.sender === 'user' ? 'text-emerald-200' : 'text-muted'
-                        }`}
+                        className={`mt-1.5 text-[9px] text-right ${m.sender === 'user' ? 'text-emerald-200' : 'text-muted'
+                          }`}
                       >
                         {m.time}
                       </div>
@@ -553,18 +551,16 @@ export function PantherAIDrawer({ isOpen, onClose }: Props) {
                             key={opt.id}
                             type="button"
                             onClick={() => handleOptionClick(opt)}
-                            className={`group flex items-center justify-between text-left rounded-xl px-3.5 py-2.5 text-xs font-medium transition-all shadow-xs active:scale-[0.98] cursor-pointer ${
-                              isPrimary
-                                ? 'bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow-emerald-500/20'
-                                : 'bg-white hover:bg-emerald-50 text-slate-800 border border-slate-200 hover:border-emerald-300'
-                            }`}
+                            className={`group flex items-center justify-between text-left rounded-xl px-3.5 py-2.5 text-xs font-medium transition-all shadow-xs active:scale-[0.98] cursor-pointer ${isPrimary
+                              ? 'bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow-emerald-500/20'
+                              : 'bg-white hover:bg-emerald-50 text-slate-800 border border-slate-200 hover:border-emerald-300'
+                              }`}
                           >
                             <span className="flex items-center gap-2">
                               {Icon && (
                                 <Icon
-                                  className={`h-4 w-4 shrink-0 ${
-                                    isPrimary ? 'text-white' : 'text-emerald-600 group-hover:scale-110'
-                                  } transition-transform`}
+                                  className={`h-4 w-4 shrink-0 ${isPrimary ? 'text-white' : 'text-emerald-600 group-hover:scale-110'
+                                    } transition-transform`}
                                 />
                               )}
                               <span>{opt.label}</span>
@@ -618,14 +614,14 @@ export function PantherAIDrawer({ isOpen, onClose }: Props) {
 
               {/* Bottom return and fast action links */}
               <div className="mt-2.5 flex items-center justify-between text-[11px] text-muted pt-2 border-t border-slate-100">
-                <button
+                {/* <button
                   type="button"
                   onClick={onClose}
                   className="flex items-center gap-1 font-semibold text-slate-600 hover:text-emerald-700 transition-colors cursor-pointer"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" />
                   <span>Back to website</span>
-                </button>
+                </button> */}
 
                 <button
                   type="button"
