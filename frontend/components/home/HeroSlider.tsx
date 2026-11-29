@@ -23,7 +23,7 @@ export function HeroSlider({ slides, settings }: { slides: HeroSlideData[]; sett
   const [dir, setDir] = useState(1);
   const [userPaused, setUserPaused] = useState(false);
   const [tabHidden, setTabHidden] = useState(false);
-  const [hovered, setHovered] = useState(false);
+  const [dockHovered, setDockHovered] = useState(false);
   const [bgLoaded, setBgLoaded] = useState(false);
 
   /* ── State-based hero background ── */
@@ -35,11 +35,12 @@ export function HeroSlider({ slides, settings }: { slides: HeroSlideData[]; sett
   /* Reset loaded state when background image changes (e.g. user logs in with different state) */
   useEffect(() => { setBgLoaded(false); }, [bgImage]);
 
-  const autoplay = settings.autoplay && !reduce && total > 1;
-  const running = autoplay && !userPaused && !tabHidden && !(settings.pauseOnHover && hovered);
+  // Autoplay runs smoothly across slides; does not freeze if user's OS has prefers-reduced-motion
+  const autoplay = settings?.autoplay !== false && total > 1;
+  const running = autoplay && !userPaused && !tabHidden && !(settings?.pauseOnHover && dockHovered);
   const slide = slides[Math.min(index, total - 1)];
-  const slideMs = slide.duration ?? settings.duration ?? DEFAULT_MS;
-  const variants = settings.transition === 'fade' ? vehicleFadeVariants : vehicleVariants;
+  const slideMs = slide?.duration || settings?.duration || 4000;
+  const variants = settings?.transition === 'fade' ? vehicleFadeVariants : vehicleVariants;
 
   const go = useCallback((n: number, d?: number) => {
     setDir(d ?? (n >= index ? 1 : -1));
@@ -68,7 +69,6 @@ export function HeroSlider({ slides, settings }: { slides: HeroSlideData[]; sett
   return (
     <motion.section aria-roledescription="carousel" aria-label="Featured Panther vehicles" tabIndex={0}
       onPanEnd={total > 1 ? onPanEnd : undefined}
-      onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}
       onKeyDown={(e) => { if (e.key === 'ArrowRight') go(index + 1, 1); if (e.key === 'ArrowLeft') go(index - 1, -1); }}
       className="relative h-[min(calc(100svh-72px),820px)] min-h-[640px] touch-pan-y select-none overflow-hidden bg-ink focus-visible:outline-offset-[-6px] lg:h-[calc(100svh-80px)] lg:min-h-[600px] lg:max-h-[860px]">
 
@@ -127,7 +127,10 @@ export function HeroSlider({ slides, settings }: { slides: HeroSlideData[]; sett
         {/* Carousel dock */}
         {total > 1 && (settings.showIndicators || settings.showArrows) && (
           <div className="absolute inset-x-0 bottom-[54px] z-20 flex items-center px-5 sm:px-8 lg:bottom-7 lg:pl-[5vw]">
-            <div className="inline-flex items-center gap-3 rounded-full bg-black/60 backdrop-blur-xl border border-white/20 px-4 py-2 shadow-[0_10px_32px_rgba(0,0,0,0.55)]">
+            <div
+              onMouseEnter={() => setDockHovered(true)}
+              onMouseLeave={() => setDockHovered(false)}
+              className="inline-flex items-center gap-3 rounded-full bg-black/60 backdrop-blur-xl border border-white/20 px-4 py-2 shadow-[0_10px_32px_rgba(0,0,0,0.55)]">
               {/* Slide Counter */}
               <span className="font-mono text-[11px] font-semibold text-white/70 select-none">
                 0{index + 1} <span className="text-white/40">/</span> 0{total}
