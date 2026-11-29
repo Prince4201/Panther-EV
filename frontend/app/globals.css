@@ -12,6 +12,8 @@
 @keyframes slowzoom { from { transform: scale(1); } to { transform: scale(1.06); } }
 .slowzoom { animation: slowzoom 18s ease-out forwards; }
 
+@keyframes shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }

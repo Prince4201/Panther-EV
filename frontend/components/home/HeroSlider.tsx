@@ -24,12 +24,16 @@ export function HeroSlider({ slides, settings }: { slides: HeroSlideData[]; sett
   const [userPaused, setUserPaused] = useState(false);
   const [tabHidden, setTabHidden] = useState(false);
   const [hovered, setHovered] = useState(false);
+  const [bgLoaded, setBgLoaded] = useState(false);
 
   /* ── State-based hero background ── */
   const { account } = useAuth();
   const stateTheme = getStateTheme(account?.state);
   const bgImage = stateTheme.bgImage;
   const isPersonalized = stateTheme.id !== DEFAULT_THEME.id;
+
+  /* Reset loaded state when background image changes (e.g. user logs in with different state) */
+  useEffect(() => { setBgLoaded(false); }, [bgImage]);
 
   const autoplay = settings.autoplay && !reduce && total > 1;
   const running = autoplay && !userPaused && !tabHidden && !(settings.pauseOnHover && hovered);
@@ -68,9 +72,22 @@ export function HeroSlider({ slides, settings }: { slides: HeroSlideData[]; sett
       onKeyDown={(e) => { if (e.key === 'ArrowRight') go(index + 1, 1); if (e.key === 'ArrowLeft') go(index - 1, -1); }}
       className="relative h-[min(calc(100svh-72px),820px)] min-h-[640px] touch-pan-y select-none overflow-hidden bg-ink focus-visible:outline-offset-[-6px] lg:h-[calc(100svh-80px)] lg:min-h-[600px] lg:max-h-[860px]">
 
+      {/* Loading shimmer — shown while background image is loading */}
+      {!bgLoaded && (
+        <div aria-hidden className="absolute inset-0 z-[1]">
+          {/* Dark base with warm gradient to suggest a road scene */}
+          <div className="absolute inset-0 bg-gradient-to-br from-[#1a1510] via-[#2a2018] to-[#121015]" />
+          {/* Animated shimmer sweep */}
+          <div className="absolute inset-0 animate-[shimmer_2s_ease-in-out_infinite] bg-[linear-gradient(105deg,transparent_40%,rgba(255,180,80,0.06)_45%,rgba(255,180,80,0.10)_50%,rgba(255,180,80,0.06)_55%,transparent_60%)] bg-[length:200%_100%]" />
+          {/* Subtle horizon line hint */}
+          <div className="absolute inset-x-0 bottom-[35%] h-px bg-gradient-to-r from-transparent via-amber-900/30 to-transparent" />
+        </div>
+      )}
+
       {/* Fixed background — personalized per user's state, or default golden-sunset-road for anonymous visitors */}
       <Image src={bgImage} alt={isPersonalized ? `Panther EV on ${stateTheme.name} highway` : 'Panther electric rickshaw on highway at sunset'} fill priority sizes="100vw"
-        className="object-cover object-[30%_center] lg:object-center saturate-[1.06] contrast-[1.03]" />
+        onLoad={() => setBgLoaded(true)}
+        className={`object-cover object-[30%_center] lg:object-center saturate-[1.06] contrast-[1.03] transition-opacity duration-700 ${bgLoaded ? 'opacity-100' : 'opacity-0'}`} />
 
       {/* Multi-layer cinematic depth */}
       {/* Base ambient darkening */}

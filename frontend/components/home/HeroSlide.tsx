@@ -56,17 +56,18 @@ const stanceFor = (src: string) => STANCE[src.split('/').pop()?.replace(/\.\w+$/
  */
 export function HeroVehicle({ slide, priority }: { slide: HeroSlideData; priority?: boolean }) {
   const [ratio, setRatio] = useState(1.046);
+  const [loaded, setLoaded] = useState(false);
   const contacts = stanceFor(slide.image);
   return (
     <div className="absolute inset-0 [container-type:size]">
       <div className="absolute bottom-0 right-0" style={{ width: `min(100cqw, calc(100cqh * ${ratio}))`, aspectRatio: String(ratio) }}>
         {/* Deep ambient chassis shadow cast onto the asphalt */}
-        <div aria-hidden className="absolute left-[8%] right-[-6%] top-[86%] h-[14%] rounded-[50%] bg-black/60 blur-2xl" />
-        <div aria-hidden className="absolute left-[12%] right-[2%] top-[87%] h-[8%] rounded-[50%] bg-black/80 blur-md" />
+        <div aria-hidden className={`absolute left-[8%] right-[-6%] top-[86%] h-[14%] rounded-[50%] bg-black/60 blur-2xl transition-opacity duration-500 ${loaded ? 'opacity-100' : 'opacity-0'}`} />
+        <div aria-hidden className={`absolute left-[12%] right-[2%] top-[87%] h-[8%] rounded-[50%] bg-black/80 blur-md transition-opacity duration-500 ${loaded ? 'opacity-100' : 'opacity-0'}`} />
 
         {/* High-density tire contact patches on the road surface */}
         {contacts.map(([x, y], i) => (
-          <div key={i} aria-hidden className="absolute -translate-x-1/2 -translate-y-1/2 rounded-[50%]"
+          <div key={i} aria-hidden className={`absolute -translate-x-1/2 -translate-y-1/2 rounded-[50%] transition-opacity duration-500 ${loaded ? 'opacity-100' : 'opacity-0'}`}
             style={{
               left: `${x}%`,
               top: `${y - 0.4}%`,
@@ -86,8 +87,8 @@ export function HeroVehicle({ slide, priority }: { slide: HeroSlideData; priorit
           fill
           priority={priority}
           sizes="(min-width:1024px) 58vw, 100vw"
-          onLoad={(e) => { const i = e.currentTarget; if (i.naturalWidth && i.naturalHeight) setRatio(i.naturalWidth / i.naturalHeight); }}
-          className="object-contain object-right-bottom drop-shadow-[0_16px_24px_rgba(0,0,0,0.35)]"
+          onLoad={(e) => { const i = e.currentTarget; if (i.naturalWidth && i.naturalHeight) setRatio(i.naturalWidth / i.naturalHeight); setLoaded(true); }}
+          className={`object-contain object-right-bottom drop-shadow-[0_16px_24px_rgba(0,0,0,0.35)] transition-opacity duration-500 ${loaded ? 'opacity-100' : 'opacity-0'}`}
         />
 
         {/* Warm golden-hour rim reflection on sun side */}
