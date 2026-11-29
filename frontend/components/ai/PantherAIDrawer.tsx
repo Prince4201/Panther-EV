@@ -5,10 +5,8 @@ import { motion, AnimatePresence } from 'framer-motion';
 import {
   X,
   Send,
-  Sparkles,
   Zap,
   BatteryCharging,
-  MapPin,
   Calculator,
   ArrowLeft,
   Wrench,
@@ -46,14 +44,41 @@ interface Message {
   options?: ChatOption[];
 }
 
+/** Formats message text: handles **bold** text and line breaks cleanly */
+function FormattedMessage({ text, isUser }: { text: string; isUser: boolean }) {
+  const lines = text.split('\n');
+  return (
+    <div className="space-y-1">
+      {lines.map((line, lIdx) => {
+        if (!line.trim()) return <div key={lIdx} className="h-1.5" />;
+        const parts = line.split(/(\*\*[^*]+\*\*)/g);
+        return (
+          <p key={lIdx} className="leading-relaxed">
+            {parts.map((part, pIdx) => {
+              if (part.startsWith('**') && part.endsWith('**')) {
+                return (
+                  <strong key={pIdx} className={isUser ? 'font-bold text-white' : 'font-bold text-ink'}>
+                    {part.slice(2, -2)}
+                  </strong>
+                );
+              }
+              return part;
+            })}
+          </p>
+        );
+      })}
+    </div>
+  );
+}
+
 // ─────────────────────────────────────────────────────────────────────────────
-// DECISION TREE STEPS & KNOWLEDGE
+// DECISION TREE STEPS & KNOWLEDGE (PANTHER THEME)
 // ─────────────────────────────────────────────────────────────────────────────
 
 const MAIN_MENU_OPTIONS: ChatOption[] = [
   { id: 'cat_vehicles', label: '🚗 Explore Vehicles, Specs & Range', icon: Zap },
   { id: 'cat_service', label: '🔧 Service, Repairs & Maintenance', icon: Wrench },
-  { id: 'cat_dealership', label: '🏪 Dealership & Business Enquiry', icon: Building2 },
+  { id: 'cat_dealership', label: '🏪 Dealership & Business Partnership', icon: Building2 },
   { id: 'cat_finance', label: '💳 Loans, EMI & Government Subsidies', icon: Calculator },
   { id: 'cat_contact', label: '📞 Speak with Team / Schedule a Call', icon: PhoneCall },
 ];
@@ -67,13 +92,13 @@ const BOT_TREE: Record<string, { reply: string; options: ChatOption[] }> = {
 
   // ── 1. VEHICLES CATEGORY ──
   cat_vehicles: {
-    reply: "Great! Which vehicle model or specification would you like to explore?",
+    reply: "Which Panther EV model or specification would you like to explore?",
     options: [
       { id: 'veh_xl_plus', label: '⚡ Panther XL Plus (Flagship Passenger)', icon: Zap },
       { id: 'veh_cargo', label: '🚚 Panther Cargo / Commercial Loader', icon: Truck },
       { id: 'veh_battery', label: '🔋 Battery Life, Range & Charging Time', icon: BatteryCharging },
       { id: 'veh_price', label: '💰 On-Road Price & Quotation', icon: Calculator },
-      { id: 'contact_call', label: '📞 Schedule a Call with Vehicle Specialist', icon: PhoneCall },
+      { id: 'cat_contact', label: '📞 Schedule a Call with Vehicle Specialist', icon: PhoneCall },
       { id: 'main_menu', label: '🔙 Back to Main Menu', icon: ArrowLeft },
     ],
   },
@@ -168,7 +193,7 @@ const BOT_TREE: Record<string, { reply: string; options: ChatOption[] }> = {
       { id: 'dlr_new', label: '🏢 Apply for New Panther Dealership', icon: Building2 },
       { id: 'dlr_fleet', label: '📦 Bulk Commercial Fleet Orders (5+ units)', icon: Truck },
       { id: 'dlr_roi', label: '📊 Investment, Margins & Dealer ROI', icon: Calculator },
-      { id: 'contact_call', label: '📞 Speak with Head of Business Development', icon: PhoneCall },
+      { id: 'cat_contact', label: '📞 Speak with Head of Business Development', icon: PhoneCall },
       { id: 'main_menu', label: '🔙 Back to Main Menu', icon: ArrowLeft },
     ],
   },
@@ -207,7 +232,7 @@ const BOT_TREE: Record<string, { reply: string; options: ChatOption[] }> = {
       { id: 'fin_subsidy', label: '🏛️ State EV Subsidies & Tax Benefits', icon: CheckCircle2 },
       { id: 'fin_emi', label: '📊 EMI Calculation & Down Payment Options', icon: Calculator },
       { id: 'fin_docs', label: '📑 Required Documents for Easy Loan', icon: HelpCircle },
-      { id: 'contact_call', label: '📞 Speak with Loan Advisor', icon: PhoneCall },
+      { id: 'cat_contact', label: '📞 Speak with Loan Advisor', icon: PhoneCall },
       { id: 'main_menu', label: '🔙 Back to Main Menu', icon: ArrowLeft },
     ],
   },
@@ -300,7 +325,6 @@ export function PantherAIDrawer({ isOpen, onClose }: Props) {
   // Handle user clicking an option in the decision tree
   const handleOptionClick = useCallback(
     (option: ChatOption) => {
-      // Direct external/modal actions
       if (option.action === 'quick_enquiry') {
         onClose();
         openQuickEnquiry();
@@ -342,7 +366,7 @@ export function PantherAIDrawer({ isOpen, onClose }: Props) {
         };
         setMessages((prev) => [...prev, botMsg]);
         setIsTyping(false);
-      }, 420);
+      }, 400);
     },
     [onClose, openQuickEnquiry]
   );
@@ -385,7 +409,7 @@ export function PantherAIDrawer({ isOpen, onClose }: Props) {
         targetNode = BOT_TREE.cat_contact;
       } else {
         targetNode = {
-          reply: `I understand you're asking about "${q}". Here are the best ways we can help resolve this right away:`,
+          reply: `I understand you're asking about "${q}". Please choose a category below so I can give you the exact details:`,
           options: MAIN_MENU_OPTIONS,
         };
       }
@@ -417,7 +441,6 @@ export function PantherAIDrawer({ isOpen, onClose }: Props) {
 
   if (!mounted) return null;
 
-  // Render via React Portal directly into document.body
   return createPortal(
     <AnimatePresence>
       {isOpen && (
@@ -429,76 +452,66 @@ export function PantherAIDrawer({ isOpen, onClose }: Props) {
             exit={{ opacity: 0 }}
             onClick={onClose}
             aria-hidden="true"
-            className="absolute inset-0 bg-black/65 backdrop-blur-sm cursor-pointer"
+            className="absolute inset-0 bg-black/60 backdrop-blur-xs cursor-pointer"
           />
 
-          {/* Desktop Floating Back to Website Button on Backdrop */}
-          {/* <motion.button
-            initial={{ opacity: 0, x: -10 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -10 }}
-            onClick={onClose}
-            type="button"
-            className="absolute top-5 left-5 z-[10001] hidden md:flex items-center gap-2 rounded-full bg-black/80 hover:bg-black text-white px-4 py-2 text-xs font-bold tracking-wide shadow-2xl border border-white/20 transition-all hover:scale-105 active:scale-95 cursor-pointer"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            <span>Back to website</span>
-          </motion.button> */}
-
-          {/* Slide-over Drawer Panel */}
+          {/* Slide-over Drawer Panel in Panther Brand Theme */}
           <motion.aside
             initial={{ x: '100%' }}
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
-            transition={{ type: 'spring', damping: 30, stiffness: 290 }}
+            transition={{ type: 'spring', damping: 30, stiffness: 300 }}
             role="dialog"
             aria-modal="true"
-            aria-label="Panther AI Assistant"
+            aria-label="Panther Customer Support"
             className="absolute inset-y-0 right-0 z-[10000] flex w-full max-w-md flex-col bg-white shadow-2xl h-full max-h-[100dvh]"
           >
-            {/* Sticky Header - NEVER scrolls out of view */}
-            <div className="sticky top-0 z-30 flex items-center justify-between border-b border-line bg-gradient-to-r from-emerald-600 to-emerald-700 px-5 py-3.5 text-white shadow-md shrink-0">
+            {/* Panther Dark Luxury Header - matching the website navbar & header theme */}
+            <div className="sticky top-0 z-30 flex items-center justify-between border-b border-white/10 bg-[#14151A] px-5 py-3.5 text-white shadow-lg shrink-0">
               <div className="flex items-center gap-3">
-                <div className="relative flex h-10 w-10 items-center justify-center rounded-2xl bg-white/20 backdrop-blur-md shadow-inner">
+                <div className="relative flex h-10 w-10 items-center justify-center rounded-2xl bg-white/10 border border-white/10 shadow-inner">
                   <div className="relative w-8 h-8">
                     <Image
                       src="/ai/panther-bot.png"
-                      alt="Panther AI"
+                      alt="Panther Support Bot"
                       fill
                       className="object-contain"
                     />
                   </div>
                   <span className="absolute -bottom-0.5 -right-0.5 flex h-2.5 w-2.5">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-300 opacity-75" />
-                    <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-300" />
+                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-panther-amber opacity-75" />
+                    <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-panther-amber" />
                   </span>
                 </div>
                 <div>
-                  <div className="flex items-center gap-1.5">
-                    <h3 className="font-display text-base font-bold tracking-tight">Panther Support Bot</h3>
-                    <Sparkles className="h-3.5 w-3.5 text-amber-300" />
-                  </div>
-                  <p className="text-[11px] text-emerald-100 font-medium">Instant Solutions • 24/7 Active</p>
+                  <h3 className="font-display text-base font-bold uppercase tracking-wider text-white">
+                    Panther Support
+                  </h3>
+                  <p className="text-[11px] text-white/60 font-medium flex items-center gap-1.5">
+                    <span className="h-1.5 w-1.5 rounded-full bg-panther-amber animate-pulse" />
+                    24/7 Smart EV Assistant
+                  </p>
                 </div>
               </div>
 
-              {/* Header Action Buttons */}
+              {/* Header Action Controls */}
               <div className="flex items-center gap-2">
                 <button
                   type="button"
                   onClick={handleRestart}
                   title="Restart Conversation"
                   aria-label="Restart Conversation"
-                  className="flex h-8 w-8 items-center justify-center rounded-full bg-white/15 text-white/90 hover:bg-white/25 transition-all active:scale-95 cursor-pointer"
+                  className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-white/80 hover:bg-white/20 transition-all active:scale-95 cursor-pointer"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
                 </button>
 
+                {/* Only Close Button (Clean, high-contrast) */}
                 <button
                   type="button"
                   onClick={onClose}
                   aria-label="Close chat"
-                  className="flex items-center gap-1.5 rounded-full bg-white/20 hover:bg-white/30 text-white px-3 py-1.5 text-xs font-bold shadow transition-all hover:scale-105 active:scale-95 cursor-pointer"
+                  className="flex items-center gap-1.5 rounded-full bg-white/10 hover:bg-panther-red text-white px-3 py-1.5 text-xs font-semibold shadow transition-all active:scale-95 cursor-pointer"
                 >
                   <X className="h-4 w-4 stroke-[2.5]" />
                   <span>Close</span>
@@ -509,34 +522,36 @@ export function PantherAIDrawer({ isOpen, onClose }: Props) {
             {/* Conversation Messages Box */}
             <div
               ref={messagesBoxRef}
-              className="flex-1 overflow-y-auto p-4 space-y-4 bg-slate-50 overscroll-contain"
+              className="flex-1 overflow-y-auto p-4 space-y-4 bg-fog/60 overscroll-contain"
             >
               {messages.map((m, mIdx) => (
                 <div key={m.id} className="space-y-2.5">
                   <div className={`flex items-start gap-2.5 ${m.sender === 'user' ? 'flex-row-reverse' : ''}`}>
                     {m.sender === 'bot' && (
-                      <div className="relative flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-700 overflow-hidden mt-0.5 shadow-xs">
+                      <div className="relative flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-white border border-line overflow-hidden mt-0.5 shadow-xs">
                         <Image src="/ai/panther-bot.png" alt="Bot" fill className="object-contain p-0.5" />
                       </div>
                     )}
 
                     <div
-                      className={`max-w-[85%] rounded-2xl px-4 py-3 text-xs leading-relaxed shadow-xs ${m.sender === 'user'
-                        ? 'bg-emerald-600 text-white rounded-br-xs font-medium'
-                        : 'bg-white text-ink rounded-tl-xs border border-slate-200/90 whitespace-pre-line'
-                        }`}
+                      className={`max-w-[85%] rounded-2xl px-4 py-3 text-xs leading-relaxed ${
+                        m.sender === 'user'
+                          ? 'bg-panther-red text-white rounded-br-xs font-medium shadow-[0_4px_14px_rgba(228,32,43,0.25)]'
+                          : 'bg-white text-ink rounded-tl-xs border border-line shadow-[0_2px_8px_rgba(0,0,0,0.04)]'
+                      }`}
                     >
-                      {m.text}
+                      <FormattedMessage text={m.text} isUser={m.sender === 'user'} />
                       <div
-                        className={`mt-1.5 text-[9px] text-right ${m.sender === 'user' ? 'text-emerald-200' : 'text-muted'
-                          }`}
+                        className={`mt-1.5 text-[9px] text-right ${
+                          m.sender === 'user' ? 'text-white/80' : 'text-steel'
+                        }`}
                       >
                         {m.time}
                       </div>
                     </div>
                   </div>
 
-                  {/* Interactive Option Pills for this Bot Message (only active for the latest bot message) */}
+                  {/* Interactive Option Pills for this Bot Message */}
                   {m.sender === 'bot' && m.options && mIdx === messages.length - 1 && !isTyping && (
                     <motion.div
                       initial={{ opacity: 0, y: 6 }}
@@ -551,21 +566,23 @@ export function PantherAIDrawer({ isOpen, onClose }: Props) {
                             key={opt.id}
                             type="button"
                             onClick={() => handleOptionClick(opt)}
-                            className={`group flex items-center justify-between text-left rounded-xl px-3.5 py-2.5 text-xs font-medium transition-all shadow-xs active:scale-[0.98] cursor-pointer ${isPrimary
-                              ? 'bg-emerald-600 hover:bg-emerald-700 text-white font-semibold shadow-emerald-500/20'
-                              : 'bg-white hover:bg-emerald-50 text-slate-800 border border-slate-200 hover:border-emerald-300'
-                              }`}
+                            className={`group flex items-center justify-between text-left rounded-xl px-3.5 py-2.5 text-xs font-medium transition-all shadow-xs active:scale-[0.98] cursor-pointer ${
+                              isPrimary
+                                ? 'bg-panther-red hover:bg-[#c91822] text-white font-semibold shadow-[0_4px_14px_rgba(228,32,43,0.3)]'
+                                : 'bg-white hover:bg-fog text-ink border border-line hover:border-panther-red/40 hover:shadow-sm'
+                            }`}
                           >
                             <span className="flex items-center gap-2">
                               {Icon && (
                                 <Icon
-                                  className={`h-4 w-4 shrink-0 ${isPrimary ? 'text-white' : 'text-emerald-600 group-hover:scale-110'
-                                    } transition-transform`}
+                                  className={`h-4 w-4 shrink-0 ${
+                                    isPrimary ? 'text-white' : 'text-panther-red group-hover:scale-110'
+                                  } transition-transform`}
                                 />
                               )}
                               <span>{opt.label}</span>
                             </span>
-                            <span className={`text-[11px] ${isPrimary ? 'text-emerald-200' : 'text-slate-400'}`}>→</span>
+                            <span className={`text-[11px] ${isPrimary ? 'text-white/80' : 'text-steel group-hover:text-panther-red'}`}>→</span>
                           </button>
                         );
                       })}
@@ -575,19 +592,19 @@ export function PantherAIDrawer({ isOpen, onClose }: Props) {
               ))}
 
               {isTyping && (
-                <div className="flex items-center gap-2 text-muted text-xs pl-9">
+                <div className="flex items-center gap-2 text-steel text-xs pl-9">
                   <div className="flex gap-1">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-bounce" />
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-bounce [animation-delay:0.15s]" />
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-bounce [animation-delay:0.3s]" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-panther-red animate-bounce" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-panther-red animate-bounce [animation-delay:0.15s]" />
+                    <span className="w-1.5 h-1.5 rounded-full bg-panther-red animate-bounce [animation-delay:0.3s]" />
                   </div>
                   <span className="text-[10px]">Panther Bot is typing...</span>
                 </div>
               )}
             </div>
 
-            {/* Input Bar & Footer Navigation */}
-            <div className="border-t border-line bg-white p-3 shrink-0">
+            {/* Input Bar & Direct Action Footer in Panther Brand Theme */}
+            <div className="border-t border-line bg-white p-3.5 shrink-0">
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
@@ -600,36 +617,27 @@ export function PantherAIDrawer({ isOpen, onClose }: Props) {
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   placeholder="Type your question or choose an option..."
-                  className="flex-1 rounded-full border border-line bg-slate-50 px-4 py-2.5 text-xs text-ink placeholder:text-muted focus:border-emerald-500 focus:bg-white focus:outline-none transition-all"
+                  className="flex-1 rounded-full border border-line bg-fog px-4 py-2.5 text-xs text-ink placeholder:text-steel focus:border-panther-red focus:bg-white focus:outline-none focus:ring-1 focus:ring-panther-red/20 transition-all"
                 />
                 <button
                   type="submit"
                   disabled={!input.trim()}
                   aria-label="Send query"
-                  className="flex h-9 w-9 items-center justify-center rounded-full bg-emerald-600 text-white shadow-md transition-all hover:bg-emerald-700 disabled:opacity-40 disabled:hover:bg-emerald-600 active:scale-95 cursor-pointer"
+                  className="flex h-9 w-9 items-center justify-center rounded-full bg-panther-red text-white shadow-md shadow-panther-red/25 transition-all hover:bg-[#c91822] disabled:opacity-40 disabled:hover:bg-panther-red active:scale-95 cursor-pointer"
                 >
                   <Send className="h-3.5 w-3.5" />
                 </button>
               </form>
 
-              {/* Bottom return and fast action links */}
-              <div className="mt-2.5 flex items-center justify-between text-[11px] text-muted pt-2 border-t border-slate-100">
-                {/* <button
-                  type="button"
-                  onClick={onClose}
-                  className="flex items-center gap-1 font-semibold text-slate-600 hover:text-emerald-700 transition-colors cursor-pointer"
-                >
-                  <ArrowLeft className="h-3.5 w-3.5" />
-                  <span>Back to website</span>
-                </button> */}
-
+              {/* Direct Quick Enquiry Shortcut (Clean & elegant) */}
+              <div className="mt-2.5 flex items-center justify-end text-[11px] pt-2 border-t border-line">
                 <button
                   type="button"
                   onClick={() => {
                     onClose();
                     openQuickEnquiry();
                   }}
-                  className="font-semibold text-emerald-700 hover:text-emerald-800 hover:underline cursor-pointer"
+                  className="font-semibold text-panther-red hover:underline cursor-pointer"
                 >
                   Direct Sales Form →
                 </button>
