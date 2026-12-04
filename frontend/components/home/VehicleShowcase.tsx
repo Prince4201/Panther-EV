@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { ArrowRight, Check, Plus } from 'lucide-react';
 import { SPEC_FALLBACK } from '@/data/products';
 import { useCatalog } from '@/components/catalog/CatalogProvider';
-import { isExternalImage } from '@/lib/media';
+import { formatPrice, isExternalImage } from '@/lib/media';
 import { useCart } from '@/components/cart/CartProvider';
 import { cn } from '@/lib/utils';
 
@@ -62,7 +62,15 @@ export function VehicleShowcase() {
                     {on ? <Check className="h-3.5 w-3.5" aria-hidden /> : <Plus className="h-3.5 w-3.5" aria-hidden />}Compare
                   </button>
                 </div>
-                <p className="mt-3 border-t border-line/80 pt-3 text-sm text-steel">Specifications: {SPEC_FALLBACK}</p>
+                <p className="mt-3 border-t border-line/80 pt-3 text-sm text-steel">
+                  {(() => {
+                    const range = p.specs.find((s) => s.label === 'Range')?.value;
+                    const motor = p.specs.find((s) => s.label === 'Motor')?.value;
+                    if (range || motor) return [range && `Range: ${range}`, motor && `Motor: ${motor}`].filter(Boolean).join(' · ');
+                    return `Specifications: ${SPEC_FALLBACK}`;
+                  })()}
+                  {p.price != null && <span className="mt-1 block font-semibold text-ink">{formatPrice(p.price)} <span className="text-xs font-normal text-steel">onwards</span></span>}
+                </p>
                 <div className="mt-4 flex flex-wrap items-center gap-2.5">
                   <Link
                     href={`/vehicles/${p.slug}`}

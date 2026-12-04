@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { X } from 'lucide-react';
 import { SPEC_FALLBACK } from '@/data/products';
 import { useCatalog } from '@/components/catalog/CatalogProvider';
-import { isExternalImage } from '@/lib/media';
+import { formatPrice, isExternalImage } from '@/lib/media';
 import type { Product } from '@/types/product';
 import { AddToEnquiry } from './AddToEnquiry';
 
@@ -57,6 +57,8 @@ export function CompareView() {
               </tr>
             </thead>
             <tbody>
+              <tr className="border-b border-line"><th scope="row" className="p-3 text-sm font-semibold">Starting Price</th>{chosen.map((p) => <td key={p.slug} className="p-3 font-semibold text-ink">{p.price != null ? formatPrice(p.price) : 'Contact Panther'}</td>)}</tr>
+              <tr className="border-b border-line"><th scope="row" className="p-3 text-sm font-semibold">Overview</th>{chosen.map((p) => <td key={p.slug} className="p-3 text-sm text-steel">{p.summary}</td>)}</tr>
               <tr className="border-b border-line"><th scope="row" className="p-3 text-sm font-semibold">Highlight</th>{chosen.map((p) => <td key={p.slug} className="p-3 text-steel">{p.tag}</td>)}</tr>
               {labels.map((l) => (
                 <tr key={l} className="border-b border-line"><th scope="row" className="p-3 text-sm font-semibold">{l}</th>{chosen.map((p) => <td key={p.slug} className="p-3 text-steel">{p.specs.find((s) => s.label === l)?.value ?? SPEC_FALLBACK}</td>)}</tr>
