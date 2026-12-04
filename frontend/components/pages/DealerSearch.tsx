@@ -8,7 +8,7 @@ export function DealerSearch({ initial = '' }: { initial?: string }) {
   const [q, setQ] = useState(initial);
   const results = useMemo(() => {
     const s = q.trim().toLowerCase();
-    return s ? dealers.filter((d) => `${d.name} ${d.city} ${d.state} ${d.pincode} ${d.address}`.toLowerCase().includes(s)) : dealers;
+    return s ? dealers.filter((d) => `${d.name} ${d.type} ${d.city} ${d.state} ${d.pincode} ${d.address}`.toLowerCase().includes(s)) : dealers;
   }, [q]);
 
   return (
