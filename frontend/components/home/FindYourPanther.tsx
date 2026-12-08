@@ -6,7 +6,7 @@ import { isExternalImage } from '@/lib/media';
 import { Button } from '@/components/ui/Button';
 
 const panels = [
-  { title: 'Carry passengers', text: 'Four passenger models, from the popular XL to the flagship Super Deluxe.', model: 'panther-deluxe', href: '/vehicles?category=passenger' },
+  { title: 'Passengers', text: 'Four passenger models, from the popular XL to the flagship Super Deluxe.', model: 'panther-deluxe', href: '/vehicles?category=passenger' },
   { title: 'Move goods', text: 'Two cargo models built for logistics and maximum payload.', model: 'panther-cargo', href: '/vehicles?category=cargo' },
 ];
 
