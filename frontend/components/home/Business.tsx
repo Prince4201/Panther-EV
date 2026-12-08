@@ -20,7 +20,7 @@ export function Business() {
           <dl className="mt-12 grid grid-cols-2 gap-8 border-t border-ink pt-8">
             <div>
               <dt className="text-sm text-steel">Vehicles on Indian roads</dt>
-              <dd className="font-display text-5xl md:text-6xl"><Counter to={site.stats.vehicles} suffix="+" /></dd>
+              <dd className="font-display text-5xl md:text-6xl">80,000+</dd>
             </div>
             <div>
               <dt className="text-sm text-steel">Years of proven performance</dt>
